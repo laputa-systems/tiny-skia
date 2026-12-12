@@ -502,7 +502,7 @@ fn compute_dy(top: FDot6, y0: FDot6) -> FDot6 {
     left_shift(top, 6) + 32 - y0
 }
 
-fn diff_to_shift(dx: FDot6, dy: FDot6, shift_aa: i32) -> i32 {
+pub(crate) fn diff_to_shift(dx: FDot6, dy: FDot6, shift_aa: i32) -> i32 {
     // cheap calc of distance from center of p0-p2 to the center of the curve
     let mut dist = cheap_distance(dx, dy);
 
@@ -512,7 +512,7 @@ fn diff_to_shift(dx: FDot6, dy: FDot6, shift_aa: i32) -> i32 {
     // ... but small enough so that our curves still look smooth
     // When shift > 0, we're using AA and everything is scaled up so we can
     // lower the accuracy.
-    dist = (dist + (1 << 4)) >> (3 + shift_aa);
+    dist = (dist + (1 << (2 + shift_aa))) >> (3 + shift_aa);
 
     // each subdivision (shift value) cuts this dist (error) by 1/4
     (32 - dist.leading_zeros() as i32) >> 1
@@ -562,4 +562,10 @@ fn cubic_delta_from_line(a: FDot6, b: FDot6, c: FDot6, d: FDot6) -> FDot6 {
     let two_third = ((a + 6 * b - c * 15 + d * 8) * 19) >> 9;
 
     one_third.abs().max(two_third.abs())
+}
+
+#[test]
+fn quadratic_subdivision_rounds_at_the_input_scale() {
+    assert_eq!(diff_to_shift(112, 0, 0), 2);
+    assert_eq!(diff_to_shift(112 * 4, 0, 2), 2);
 }

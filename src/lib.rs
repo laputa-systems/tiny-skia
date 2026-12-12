@@ -35,6 +35,8 @@ extern crate std;
 extern crate alloc;
 
 mod alpha_runs;
+mod analytic;
+pub use analytic::analytic_mask;
 mod blend_mode;
 mod blitter;
 mod color;
